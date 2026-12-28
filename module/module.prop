@@ -1,0 +1,6 @@
+id=p26_tablet_mode
+name=P26 平板模式（内存级 384dpi + 平板身份伪装）
+version=v3.1
+versionCode=5
+author=workbuddy
+description=纯内存属性方案：post-fs-data 早期用 resetprop 统一伪装为小米平板5 Pro（Xiaomi/elish/M2105K81AC、characteristics=tablet、统一指纹）并把 ro.sf.lcd_density 覆盖为 384（1440/384*160=600dp，触发 Android 17 大屏逻辑，系统自动忽略应用方向请求）。不写 wm density、不写系统设置，不落任何持久化数据；禁用或卸载后重启即自动恢复原厂 416dpi/Xelex 身份。
