@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.3 (2026-12-30)
+
+- 基于 GitHub v3.2 的纯内存全局属性方案，仅替换属性写入工具与伪装身份；其余功能（384dpi 内存覆盖、`boot-completed.sh` 的 `wm set-letterbox-style` 宽高比开关、零持久化残留）保持不变
+- 属性写入改为模块自带的 **resetprop-rs v0.6.0（MIT）**：`module/bin/resetprop-rs`，统一用 `-st`（stealth）写入，抑制 serial 递增 / futex 唤醒 / 属性计数变化等运行期修改痕迹
+- 伪装身份改为 **Lenovo TB-9707F**（开源微信平板模块常用型号）：`brand=Lenovo`、`manufacturer=LENOVO`、`model=Lenovo TB-9707F`、`device/product/name=TB-9707F`、`characteristics=tablet`；指纹与 build 字段按本机 Android 17 对齐（`Lenovo/TB-9707F/TB-9707F:17/CP2A.260605.016/TB-9707F_17.0.1.0:user/release-keys`）
+- 模块包新增 `bin/resetprop-rs` 与 `bin/LICENSE-resetprop-rs.txt`；`build.sh` 打包时包含二者并保留可执行权限
+- 仅本地修改与打包，未提交 git、未推送 GitHub
+
+
 ## v3.2 (2026-12-28)
 
 - 伪装身份从 Xiaomi Pad 5 Pro（Android 16）换成 **Xiaomi Pad 7 国行（`uke` / `2410CRP4CC`），HyperOS 4 / Android 17** 真实指纹：
