@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.2 (2026-12-28)
+
+- 伪装身份从 Xiaomi Pad 5 Pro（Android 16）换成 **Xiaomi Pad 7 国行（`uke` / `2410CRP4CC`），HyperOS 4 / Android 17** 真实指纹：
+  `Xiaomi/uke/uke:17/CP2A.260605.016/17OS4.0.261106.200255240.QCPDCN.S:user/release-keys`
+- 指纹中的 Android 17 与系统 `Build.VERSION.RELEASE=17 / SDK=37` 一致，且 `build.id` 与 LineageOS 24 同为 `CP2A.260605.016`
+- 同步对齐 `ro.build.id`、`ro.build.display.id`、`ro.build.version.incremental`、`ro.build.description`、`ro.build.flavor`，消除「指纹是平板、build 信息还是 LineageOS」的交叉矛盾
+- 仍为纯内存属性（resetprop），禁用/卸载后重启自动恢复原厂
+- 新增 `boot-completed.sh`：开机完成后执行 `wm set-letterbox-style --isUserAppAspectRatioSettingsEnabled true --isUserAppAspectRatioFullscreenEnabled true`，开启「应用宽高比」设置（设置 → 应用 → 宽高比，或 `am start -a android.settings.MANAGE_USER_ASPECT_RATIO_SETTINGS -d package:<包名>`）；`wm` override 仅存于 system_server 内存，重启即失效，禁用/卸载模块重启后不会重新执行 → 纯内存、零残留
+- 不写 `wm set-ignore-orientation-request`（该命令会把 override 持久化到 `display_settings.xml`）；大屏（sw600dp）下系统默认 `ignoreOrientationRequest=true`，已满足应用宽高比覆盖生效的前提
+- 本版本只实现「用户宽高比生效」；"默认强制铺满（`UNIVERSAL_RESIZABLE_BY_DEFAULT`）"未包含（其 compat 覆写会落盘到 `/data/system/platform_compat_config.xml`，不符合纯内存/零残留要求）
+- `build.sh` 打包列表加入 `boot-completed.sh`（重新生成 `dist/p26-tablet-mode-v3.2.zip`）
+- 已实测：开机后 `wm get-letterbox-style` 两项宽高比开关为 `true`，应用宽高比设置生效；KernelSU 禁用模块 + 重启后完全还原（416dpi / sw554dp / Zinwa P26 / P26 / Xelex / `ignoreOrientationRequest=false` / 两开关 `false` / `display_density_forced` 为空）
+
 ## v3.1 (2026-12-28)
 
 - 精简为纯内存属性方案，模块只保留 `module.prop` + `post-fs-data.sh` 两个文件
