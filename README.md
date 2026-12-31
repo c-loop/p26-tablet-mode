@@ -1,4 +1,4 @@
-# P26 平板模式（KernelSU 模块 · 内存级 384dpi + 平板身份伪装 + 应用宽高比）
+# P26 平板模式（KernelSU 模块 · 内存级 384dpi + 平板身份伪装 + 桌面模式）
 
 为 **Zinwa P26**（LineageOS 24 / Android 17，1440×1440 方屏，原厂 416dpi）做的 KernelSU 模块：用**纯内存属性**触发 Android 17 大屏 / 平板模式，把设备身份伪装成 **Lenovo TB-9707F**（`Lenovo / LENOVO / Lenovo TB-9707F / TB-9707F / tablet`），并在开机完成后用 `wm set-letterbox-style`（仅 system_server 内存 override）打开系统的「应用宽高比」设置。
 
