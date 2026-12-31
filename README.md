@@ -19,6 +19,7 @@
 | 能力 | 实现 | 结果 |
 |---|---|---|
 | 触发 Android 17 大屏 / 平板模式 | `ro.sf.lcd_density=384`（内存覆盖） | `Physical density: 384`、`sw600dp w600dp h600dp`，`ignoreOrientationRequest=true`（应用无法强制横屏，如 B 站全屏不再转屏） |
+| 桌面模式（内屏也可用） | `post-fs-data.sh`：`resetprop-rs -st persist.wm.debug.desktop_mode_enforce_device_restrictions false`，绕过 `config_isDesktopModeSupported=false` 的设备资格限制 | `isDefaultDisplayDesktopEligible=true`、`numOfDeskRoots=1`；以自由窗口启动应用即可出现窗口标题栏与底部桌面任务栏；不需要写 `Settings.Global` 的 `override_desktop_*` |
 | 用户宽高比设置可用 | `boot-completed.sh`：`wm set-letterbox-style --isUserAppAspectRatioSettingsEnabled true --isUserAppAspectRatioFullscreenEnabled true` | 可给单个应用设置 半屏/设备宽高比/16:9/4:3/3:2 等（修改后应用重启生效）；`wm` 开关是 system_server 内存 override，**重启失效**，不写任何持久设置 |
 | 设备身份伪装 | 全分区 `ro.product.*` → `Lenovo / LENOVO / Lenovo TB-9707F`，`ro.build.characteristics=tablet`，5 处指纹统一为 Lenovo TB-9707F 指纹，并同步 `build.id/display/incremental/description/flavor` | 微信等 App 识别为平板 / 大屏设备，方屏布局铺满 |
 | 版本自洽 | 指纹 `Lenovo/TB-9707F/TB-9707F:17/CP2A.260605.016/TB-9707F_17.0.1.0:user/release-keys`，`build.id` 与系统同为 `CP2A.260605.016` | 全局 `Build.VERSION.RELEASE=17` / `SDK=37` 与指纹的 `:17` 一致，无版本矛盾 |
@@ -74,7 +75,7 @@
 
 ## 安装
 
-1. 下载 [`dist/p26-tablet-mode-v3.3.zip`](dist/p26-tablet-mode-v3.3.zip)（或 Releases 附件）
+1. 下载 [`dist/p26-tablet-mode-v3.4.zip`](dist/p26-tablet-mode-v3.4.zip)（或 Releases 附件）
 2. KernelSU 管理器 → 模块 → 从存储安装 → **完整重启**（不是软重启）
 3. 验证：
 
@@ -93,7 +94,22 @@ adb shell getprop ro.build.id               # CP2A.260605.016
 adb shell getprop ro.build.display.id       # TB-9707F_17.0.1.0
 adb shell wm get-letterbox-style | grep -i 'user aspect ratio'
 #   -> 两行均为 true（wm 内存 override，重启后由 boot-completed.sh 重新执行）
+adb shell getprop persist.wm.debug.desktop_mode_enforce_device_restrictions  # false
+adb shell dumpsys activity service SystemUIService WMShell | grep -E 'isDefaultDisplayDesktopEligible|numOfDeskRoots'
+#   -> isDefaultDisplayDesktopEligible=true / numOfDeskRoots=1（桌面模式已启用）
 ```
+
+## 桌面模式怎么用
+
+- Android 原生桌面模式是为「插入外屏（USB-C DP Alt Mode / HDMI）」自动触发设计的；本模块通过内存覆盖 `persist.wm.debug.desktop_mode_enforce_device_restrictions=false`，绕过 `config_isDesktopModeSupported=false` 的设备资格限制，**让内屏也具备桌面模式资格**（仍为纯内存、零残留）。
+- 启用后默认仍是全屏，需要以自由窗口启动应用才会出现窗口标题栏与底部桌面任务栏：
+  ```bash
+  adb shell am start --windowingMode 5 -n com.android.settings/.Settings
+  ```
+  或在最近任务 / Launcher 长按应用图标切到自由窗口（不同 Launcher 入口不同）。
+- 桌面管理命令：`adb shell dumpsys activity service SystemUIService WMShell desktopmode <createDesk|moveTaskToDesk|removeAllDesks|moveTaskOutOfDesk>`。
+- 没有系统 UI 开关；**启用/禁用 KernelSU 模块并重启**即为总开关，禁用后重启恢复原厂（无桌面模式、416dpi、原身份）。
+- 说明：只改内存属性、不写 `Settings.Global`，因此不需要也不覆盖 `override_desktop_mode_features` / `override_desktop_experience_features`（AOSP 对应 flag 默认即为 true）。
 
 ## 用户宽高比怎么用
 

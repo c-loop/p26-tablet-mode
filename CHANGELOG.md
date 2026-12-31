@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.4 (2026-12-31)
+
+- 新增**桌面模式**（仍为纯内存、零残留）：`post-fs-data.sh` 用 `resetprop-rs -st` 内存覆盖 `persist.wm.debug.desktop_mode_enforce_device_restrictions=false`，绕过 framework 的 `config_isDesktopModeSupported=false` 设备资格限制（不加 `-p`，不写 persist 文件）
+- 实机验证：仅此一条属性即可使 `isDefaultDisplayDesktopEligible` 从 `false` 变为 `true`、`numOfDeskRoots` 从 `0` 变为 `1`（freeform 桌面根任务创建）；不需要写 `Settings.Global` 的 `override_desktop_mode_features` / `override_desktop_experience_features`（AOSP 对应 flag 默认已为 true）
+- 进入方式：`adb shell am start --windowingMode 5 -n <包名>/<Activity>` 以自由窗口启动应用，即可出现窗口标题栏与底部桌面任务栏；也可用 `dumpsys activity service SystemUIService WMShell desktopmode <createDesk|moveTaskToDesk|removeAllDesks|moveTaskOutOfDesk>` 管理桌面
+- 桌面模式默认无 UI 开关；启用/禁用 KernelSU 模块并重启即为本模块的显式总开关，禁用后重启自动恢复原厂（无桌面模式、416dpi、原身份）
+- 打包产物 `dist/p26-tablet-mode-v3.4.zip`；已实机安装并验证桌面资格、桌面根任务与零磁盘残留
+
 ## v3.3 (2026-12-30)
 
 - 基于 GitHub v3.2 的纯内存全局属性方案，仅替换属性写入工具与伪装身份；其余功能（384dpi 内存覆盖、`boot-completed.sh` 的 `wm set-letterbox-style` 宽高比开关、零持久化残留）保持不变
