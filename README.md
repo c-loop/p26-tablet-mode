@@ -110,6 +110,7 @@ adb shell dumpsys activity service SystemUIService WMShell | grep -E 'isDefaultD
 - 桌面管理命令：`adb shell dumpsys activity service SystemUIService WMShell desktopmode <createDesk|moveTaskToDesk|removeAllDesks|moveTaskOutOfDesk>`。
 - 没有系统 UI 开关；**启用/禁用 KernelSU 模块并重启**即为总开关，禁用后重启恢复原厂（无桌面模式、416dpi、原身份）。
 - 说明：只改内存属性、不写 `Settings.Global`，因此不需要也不覆盖 `override_desktop_mode_features` / `override_desktop_experience_features`（AOSP 对应 flag 默认即为 true）。
+- **与应用气泡（bubble anything）互斥**：桌面模式启用后，系统会主动隐藏「长按应用图标 → 气泡」菜单项——`BubbleFeatureConfigImpl.areAppBubblesSupported()` 在支持桌面窗口化的屏幕上直接返回 `false`（源码 flag `com.android.wm.shell.disable_bubble_anything_desktop_windowing=true`，本机 DeviceConfig 默认值即为 true）。这是 AOSP 官方设计：**同一块屏幕上，桌面模式与应用气泡二选一**，且该 flag 被 allowlist 保护无法用 `device_config put` 改写（root 直写存储后 aconfigd 运行时也不认）。**长按通知弹出的会话气泡（聊天气泡）不受影响**，桌面模式开启期间仍可正常使用。
 
 ## 用户宽高比怎么用
 
@@ -143,6 +144,7 @@ adb shell dumpsys activity service SystemUIService WMShell | grep -E 'isDefaultD
 - 仅针对 `1440×1440` 屏 + Android 17 / LineageOS 24 验证；600dp 阈值写死在 framework，密度需 `≤ 384dpi` 才够 `sw600dp`
 - `wm set-letterbox-style` 的宽高比开关只在本次开机有效（重启后需等 `boot-completed.sh` 重新执行，约开机完成时生效）；这是有意为之，以保证禁用/卸载模块后重启零残留。脚本内会等待 `sys.boot_completed=1`（最多 120s）后再调用 `wm`，避免系统服务未就绪时调用失败
 - 「全屏」宽高比选项在部分 ROM（含本机）因构建期开关 `config_appCompatUserAppAspectRatioFullscreenIsEnabled=false` 不会显示，其余选项（半屏/设备宽高比/16:9/4:3/3:2）正常
+- 桌面模式与应用气泡（长按应用图标菜单的「气泡」入口）官方互斥：桌面模式启用期间该入口被系统隐藏；长按通知的会话气泡不受影响（详见「桌面模式怎么用」）
 - `ro.sf.lcd_density` 的 resetprop-rs 生效依赖 ROM 在 `post-fs-data` 之后才初始化显示密度；本机实测有效，其他 ROM 需自测
 - 不含内核改动
 - 模块自带 `bin/resetprop-rs`（resetprop-rs v0.6.0，MIT），脚本以模块内绝对路径调用，不依赖 KernelSU/Magisk 的 `resetprop`
