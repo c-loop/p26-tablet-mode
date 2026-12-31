@@ -1,8 +1,8 @@
 # P26 平板模式（KernelSU 模块 · 内存级 384dpi + 平板身份伪装 + 桌面模式）
 
-为 **Zinwa P26**（LineageOS 24 / Android 17，1440×1440 方屏，原厂 416dpi）做的 KernelSU 模块：用**纯内存属性**触发 Android 17 大屏 / 平板模式，把设备身份伪装成 **Lenovo TB-9707F**（`Lenovo / LENOVO / Lenovo TB-9707F / TB-9707F / tablet`），并在开机完成后用 `wm set-letterbox-style`（仅 system_server 内存 override）打开系统的「应用宽高比」设置。
+为 **Zinwa P26**（LineageOS 24 / Android 17，1440×1440 方屏，原厂 416dpi）做的 KernelSU 模块：用**纯内存属性**触发 Android 17 大屏 / 平板模式与**桌面模式**（内屏自由窗口 + 桌面任务栏），把设备身份伪装成 **Lenovo TB-9707F**（`Lenovo / LENOVO / Lenovo TB-9707F / TB-9707F / tablet`），并在开机完成后用 `wm set-letterbox-style`（仅 system_server 内存 override）打开系统的「应用宽高比」设置。
 
-不写 `wm density`、不写 `Settings`、不在 `/data` 留下任何配置：**禁用或卸载模块后重启，自动回到原厂状态**（416dpi / sw554dp / Zinwa P26 / Xelex 身份 / 宽高比开关关闭）。
+不写 `wm density`、不写 `Settings`、不在 `/data` 留下任何配置：**禁用或卸载模块后重启，自动回到原厂状态**（416dpi / sw554dp / Zinwa P26 / Xelex 身份 / 宽高比开关关闭 / 无桌面模式）。
 
 > ## ⚠️ 测试状态与风险提示
 >
@@ -12,7 +12,7 @@
 > - **测试中**：模块目前仍在测试中，请谨慎使用；如遇账号异常请立即停用模块并重启恢复原厂，再按微信官方流程处理。
 > - **后续方向**：后续考虑补充环境隐藏，尝试通过 duck、luna、maple、春秋等检测；**平板伪装的方式后续可能会改动**（例如从全局属性改为其他实现），当前版本不代表最终方案。
 
-> **English summary**: A KernelSU module for the Zinwa P26 (LineageOS 24 / Android 17, 1440×1440 square display, stock 416dpi). At the `post-fs-data` stage it uses `resetprop-rs` to (1) override `ro.sf.lcd_density` to 384 → `1440 / 384 × 160 = 600dp`, which crosses the hard-coded `sw600dp` threshold of Android 17 large-screen mode (`ignoreOrientationRequest` becomes `true` automatically, so apps cannot force-rotate), and (2) spoof the global product/build props to a Lenovo TB-9707F (`Lenovo/LENOVO/Lenovo TB-9707F/TB-9707F`, `characteristics=tablet`, unified fingerprint, aligned `build.id` / `display.id` / `incremental` / `description` / `flavor`) so apps such as WeChat see a tablet-class device. At `boot-completed` it additionally runs `wm set-letterbox-style --isUserAppAspectRatioSettingsEnabled true --isUserAppAspectRatioFullscreenEnabled true`, which only flips an in-memory override inside system_server (`AppCompatConfiguration`) to enable the system per-app **Aspect ratio** settings page — it writes nothing to Settings or `display_settings.xml`, vanishes on reboot, and is simply not re-applied once the module is disabled. Disabling or uninstalling the module and rebooting therefore restores the stock 416dpi / sw554dp / Xelex state with **zero residue** (verified on device).
+> **English summary**: A KernelSU module for the Zinwa P26 (LineageOS 24 / Android 17, 1440×1440 square display, stock 416dpi). At the `post-fs-data` stage it uses `resetprop-rs` to (1) override `ro.sf.lcd_density` to 384 → `1440 / 384 × 160 = 600dp`, which crosses the hard-coded `sw600dp` threshold of Android 17 large-screen mode (`ignoreOrientationRequest` becomes `true` automatically, so apps cannot force-rotate), (2) override `persist.wm.debug.desktop_mode_enforce_device_restrictions=false` to bypass the `config_isDesktopModeSupported=false` device check so **desktop windowing** (freeform windows + desktop taskbar) works on the internal display, and (3) spoof the global product/build props to a Lenovo TB-9707F (`Lenovo/LENOVO/Lenovo TB-9707F/TB-9707F`, `characteristics=tablet`, unified fingerprint, aligned `build.id` / `display.id` / `incremental` / `description` / `flavor`) so apps such as WeChat see a tablet-class device. At `boot-completed` it additionally runs `wm set-letterbox-style --isUserAppAspectRatioSettingsEnabled true --isUserAppAspectRatioFullscreenEnabled true`, which only flips an in-memory override inside system_server (`AppCompatConfiguration`) to enable the system per-app **Aspect ratio** settings page — it writes nothing to Settings or `display_settings.xml`, vanishes on reboot, and is simply not re-applied once the module is disabled. Disabling or uninstalling the module and rebooting therefore restores the stock 416dpi / sw554dp / Xelex state with **zero residue** (verified on device).
 
 ## 功能
 
