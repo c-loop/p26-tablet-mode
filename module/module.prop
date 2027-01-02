@@ -1,6 +1,6 @@
 id=p26_tablet_mode
 name=P26 平板模式（内存级 384dpi + 平板身份伪装 + 桌面模式）
-version=v3.4
-versionCode=8
+version=v3.5
+versionCode=9
 author=workbuddy
-description=v3.4：在 v3.3 基础上新增桌面模式。post-fs-data 阶段用模块自带 resetprop-rs（--stealth）内存覆盖 ro.sf.lcd_density=384（sw600dp）、全局身份为 Lenovo TB-9707F（characteristics=tablet，统一指纹与 build 字段），并用 -st 内存覆盖 persist.wm.debug.desktop_mode_enforce_device_restrictions=false 绕过桌面模式设备资格限制；boot-completed 阶段用 wm set-letterbox-style 开启「应用宽高比」设置（均为 system_server 内存 override，重启即失效）。不写 wm density、不写系统设置、不落任何持久化数据；禁用或卸载后重启即自动恢复原厂 416dpi/原身份/无桌面模式。
+description=v3.5：新增 KernelSU WebUI（逻辑宽度 600/640/720dp 预设 + 600-840dp 自定义，对应写入 dpi.conf 274-384dpi，缺省 384=600dp；内置联想 Y700 / 小米平板 7 / 小米平板 5 Pro 身份预设及关闭，写入 identity.conf，首次安装缺省关闭；桌面模式开关写入 desktop.conf，缺省开启；均完整重启生效）。post-fs-data 阶段按配置用模块自带 resetprop-rs（--stealth）内存覆盖 ro.sf.lcd_density、可选身份伪装（characteristics=tablet，统一指纹与 build 字段）与 persist.wm.debug.desktop_mode_enforce_device_restrictions=false 绕过桌面模式设备资格限制；boot-completed 阶段用 wm set-letterbox-style 开启「应用宽高比」设置（均为 system_server 内存 override，重启即失效）。不写 wm density、不写系统设置；禁用或卸载后重启即自动恢复原厂 416dpi/原身份/无桌面模式。

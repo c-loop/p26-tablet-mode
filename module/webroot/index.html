@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>P26 平板模式 · DPI</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --soft: #f0f2f5; --text: #1a1d24;
+    --muted: #6b7280; --line: #e5e7eb; --accent: #2563eb; --accent-soft: #e8f0fe;
+    --ok: #15803d; --ok-soft: #e7f6ec; --warn: #b45309; --warn-soft: #fef3c7;
+    --danger: #b91c1c; --danger-soft: #fee2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101317; --card: #191d24; --soft: #222731; --text: #eef1f5;
+      --muted: #9aa3b2; --line: #2d3440; --accent: #60a5fa; --accent-soft: #172b47;
+      --ok: #4ade80; --ok-soft: #133020; --warn: #fbbf24; --warn-soft: #382a12;
+      --danger: #f87171; --danger-soft: #3b1b1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 36px; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 580px; margin: 0 auto; }
+  h1 { margin: 0 0 2px; font-size: 20px; font-weight: 700; }
+  .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .k { color: var(--muted); font-size: 13px; }
+  .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--muted); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .preset {
+    text-align: left; cursor: pointer; background: var(--soft);
+    border: 2px solid transparent; border-radius: 12px; padding: 12px 10px;
+    color: var(--text); font: inherit; transition: border-color .15s, transform .1s;
+  }
+  .preset:active { transform: scale(.98); }
+  .preset.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .preset .dpi { font-size: 24px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .preset .dpi small { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+  .preset .name { font-size: 13px; font-weight: 600; margin: 2px 0 5px; }
+  .preset .meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+  .custom { display: flex; gap: 8px; margin-top: 10px; }
+  .custom input {
+    flex: 1; min-width: 0; padding: 9px 12px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--soft); color: var(--text);
+    font: inherit; font-size: 15px; font-variant-numeric: tabular-nums;
+  }
+  .custom input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .btn {
+    padding: 9px 14px; border-radius: 9px; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+  }
+  .btn:active { opacity: .85; }
+  .btn.danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--line); }
+  .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .note {
+    font-size: 12px; line-height: 1.6; padding: 9px 11px; border-radius: 9px;
+    background: var(--warn-soft); color: var(--warn); margin-top: 10px;
+  }
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--line); border-radius: 999px; cursor: pointer; transition: background .2s; }
+  .slider:before {
+    content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+  .ids { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+  .idbtn {
+    text-align: center; cursor: pointer; background: var(--soft);
+    border: 2px solid transparent; border-radius: 9px; padding: 8px 3px;
+    color: var(--text); font: inherit; transition: border-color .15s, transform .1s;
+  }
+  .idbtn:active { transform: scale(.97); }
+  .idbtn.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .idbtn .t { font-size: 12px; font-weight: 650; }
+  .idbtn .m { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .actions .btn { flex: 1; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(16px);
+    background: #22262f; color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 99;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>P26 平板模式</h1>
+  <p class="sub">显示密度 · 重启生效</p>
+
+  <div id="demoBanner" class="note hidden"><b>预览模式</b>：仅在 KernelSU WebUI 中可保存与重启。</div>
+
+  <div class="card">
+    <div class="row">
+      <div><span class="k">当前生效</span> <span class="v" id="liveDpi">--</span></div>
+      <div><span class="k">下次启动</span> <span class="v" id="savedDpi">--</span></div>
+    </div>
+    <div id="residueWarn" class="note hidden">
+      <b>检测到 display_density_forced 残留</b>，会盖过模块设定，请先执行 <code>wm density reset</code>。
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <span>身份伪装 <span id="spoofLive" class="badge"></span></span>
+      <span class="k">重启生效</span>
+    </div>
+    <div class="ids" id="identities"></div>
+    <p class="hint">频繁切换伪装可能触发微信风控，勿用主号测试。</p>
+  </div>
+
+  <div class="card row">
+    <div>
+      <div>桌面模式 <span id="deskLive" class="badge"></span></div>
+      <div class="hint" style="margin:2px 0 0">内屏自由窗口 + 桌面任务栏 · 重启生效<br>与长按图标创建的「应用气泡」互斥（聊天气泡不受影响）</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="deskToggle"><span class="slider"></span></label>
+  </div>
+
+  <div class="card">
+    <div class="presets" id="presets"></div>
+    <div class="custom">
+      <input id="customInput" type="number" min="600" max="840" step="1" inputmode="numeric" placeholder="自定义逻辑宽度（600 - 840 dp）">
+      <button class="btn" id="customBtn">应用</button>
+    </div>
+    <p class="hint">仅允许 600–840dp（274–384dpi）保持大屏模式；恢复原厂布局请直接禁用模块（零残留）。</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn danger" id="rebootBtn">重启生效</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const CONF = '/data/adb/modules/p26_tablet_mode/dpi.conf';
+  const ID_CONF = '/data/adb/modules/p26_tablet_mode/identity.conf';
+  const DESK_CONF = '/data/adb/modules/p26_tablet_mode/desktop.conf';
+  const DESK_PROP = 'persist.wm.debug.desktop_mode_enforce_device_restrictions';
+  const W = 1440, PPI = 452, SW_MIN = 600;
+  const PRESETS = [
+    { dpi: 384, name: '大屏门槛', desc: '推荐 · 字号最大' },
+    { dpi: 360, name: '桌面优先', desc: '多窗口更宽裕' },
+    { dpi: 320, name: '大空间', desc: '键鼠场景' }
+  ];
+  const IDENTITIES = [
+    { id: 'v33', name: '联想 Y700', model: 'Lenovo TB-9707F' },
+    { id: 'v32', name: '小米平板 7', model: '2410CRP4CC' },
+    { id: 'v31', name: '小米平板 5 Pro', model: 'M2105K81AC' },
+    { id: 'off', name: '原厂身份', model: '' }
+  ];
+  let seq = 0, hasRoot = false, selected = 384, selectedId = 'off';
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function exec(cmd) {
+    return new Promise((resolve, reject) => {
+      const api = window.ksu || window.kernelSU;
+      if (!api || typeof api.exec !== 'function') { reject(new Error('NO_ROOT_API')); return; }
+      const cb = '__p26_cb_' + Date.now() + '_' + (++seq);
+      window[cb] = (errno, stdout, stderr) => {
+        delete window[cb];
+        resolve({ errno, stdout: stdout || '', stderr: stderr || '' });
+      };
+      try {
+        if (api === window.ksu) api.exec(cmd, '{}', cb);
+        else api.exec(cmd, cb);
+      } catch (e) { delete window[cb]; reject(e); }
+    });
+  }
+
+  async function sh(cmd) {
+    const r = await exec(cmd);
+    if (r.errno !== 0) throw new Error(r.stderr || ('exit ' + r.errno));
+    return r.stdout.trim();
+  }
+
+  function metrics(dpi) {
+    const dp = Math.round(W * 160 / dpi);
+    return { dp, touch: (48 * 25.4 * dpi / (160 * PPI)).toFixed(1), tablet: dp >= SW_MIN };
+  }
+
+  function renderPresets() {
+    const box = document.getElementById('presets');
+    box.innerHTML = '';
+    PRESETS.forEach(p => {
+      const m = metrics(p.dpi);
+      const b = document.createElement('button');
+      b.className = 'preset' + (selected === p.dpi ? ' selected' : '');
+      b.innerHTML =
+        '<div class="dpi">' + m.dp + '<small>dp</small></div>' +
+        '<div class="name">' + p.name + '</div>' +
+        '<div class="meta">' + p.dpi + 'dpi · 触控 ' + m.touch + 'mm<br>' + p.desc + '</div>';
+      b.addEventListener('click', () => saveDpi(p.dpi));
+      box.appendChild(b);
+    });
+  }
+
+  function renderIdentities() {
+    const box = document.getElementById('identities');
+    box.innerHTML = '';
+    IDENTITIES.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'idbtn' + (selectedId === p.id ? ' selected' : '');
+      b.innerHTML = '<div class="t">' + p.name + '</div>';
+      b.addEventListener('click', () => saveIdentity(p.id));
+      box.appendChild(b);
+    });
+  }
+
+  function renderStatus(live, saved, residue) {
+    const liveN = parseInt(live, 10), savedN = parseInt(saved, 10);
+    const fmt = n => isNaN(n) ? '--<small> dp</small>' : metrics(n).dp + '<small>dp · ' + n + 'dpi</small>';
+    document.getElementById('liveDpi').innerHTML = fmt(liveN);
+    document.getElementById('savedDpi').innerHTML = fmt(savedN);
+    document.getElementById('residueWarn').classList.toggle('hidden', !residue);
+  }
+
+  async function refresh() {
+    let live = '--', saved = '--', residue = '', idSaved = 'off', liveModel = '', deskSaved = '1', deskLive = '';
+    if (hasRoot) {
+      try {
+        const rs = await Promise.all([
+          sh('getprop ro.sf.lcd_density'),
+          sh('cat ' + CONF + ' 2>/dev/null || echo 384'),
+          sh('settings get secure display_density_forced 2>/dev/null'),
+          sh('cat ' + ID_CONF + ' 2>/dev/null || echo off'),
+          sh('getprop ro.product.model'),
+          sh('cat ' + DESK_CONF + ' 2>/dev/null || echo 1'),
+          sh('getprop ' + DESK_PROP)
+        ]);
+        live = rs[0] || '--';
+        saved = rs[1] || '384';
+        residue = rs[2] === 'null' ? '' : rs[2];
+        idSaved = rs[3] || 'off';
+        liveModel = rs[4] || '';
+        deskSaved = rs[5] === '0' ? '0' : '1';
+        deskLive = rs[6] || '';
+      } catch (e) { showToast('读取状态失败：' + e.message); }
+    }
+    const n = parseInt(saved, 10);
+    if (!isNaN(n)) selected = n;
+    selectedId = IDENTITIES.some(p => p.id === idSaved) ? idSaved : 'off';
+    const liveP = IDENTITIES.find(p => p.model && p.model === liveModel);
+    const liveBadge = document.getElementById('spoofLive');
+    liveBadge.className = 'badge ' + (liveP ? 'ok' : 'warn');
+    liveBadge.textContent = liveP ? '已启用' : '未启用';
+    document.getElementById('deskToggle').checked = deskSaved === '1';
+    const deskBadge = document.getElementById('deskLive');
+    deskBadge.className = 'badge ' + (deskLive === 'false' ? 'ok' : 'warn');
+    deskBadge.textContent = deskLive === 'false' ? '已启用' : '未启用';
+    renderStatus(live, saved, residue);
+    renderPresets();
+    renderIdentities();
+  }
+
+  async function saveDpi(dpi) {
+    const n = Number(dpi);
+    if (!Number.isInteger(n) || n < 274 || n > 384) { showToast('密度须在 274 - 384dpi（600 - 840dp）'); return; }
+    selected = n;
+    renderPresets();
+    if (!hasRoot) { showToast('预览模式：无法保存'); return; }
+    try {
+      await sh('mkdir -p "$(dirname \'' + CONF + '\')" && printf "%s\\n" "' + n + '" > \'' + CONF + '\'');
+      showToast('已保存 ' + metrics(n).dp + 'dp（' + n + 'dpi），重启后生效');
+      await refresh();
+    } catch (e) { showToast('保存失败：' + e.message); }
+  }
+
+  function saveDp(dp) {
+    const v = Number(dp);
+    if (!Number.isInteger(v) || v < 600 || v > 840) { showToast('请输入 600 - 840 之间的整数 dp'); return; }
+    saveDpi(Math.round(W * 160 / v));
+  }
+
+  async function saveIdentity(id) {
+    if (!IDENTITIES.some(p => p.id === id)) return;
+    selectedId = id;
+    renderIdentities();
+    if (!hasRoot) { showToast('预览模式：无法保存'); return; }
+    try {
+      await sh('printf "%s\\n" "' + id + '" > \'' + ID_CONF + '\'');
+      const p = IDENTITIES.find(x => x.id === id);
+      showToast('已选择 ' + p.name + '，重启后生效');
+      await refresh();
+    } catch (e) { showToast('保存失败：' + e.message); }
+  }
+
+  async function saveDesk(on) {
+    if (!hasRoot) { showToast('预览模式：无法保存'); return; }
+    try {
+      await sh('printf "%s\\n" "' + (on ? '1' : '0') + '" > \'' + DESK_CONF + '\'');
+      showToast((on ? '已开启' : '已关闭') + '桌面模式，重启后生效');
+      await refresh();
+    } catch (e) { showToast('保存失败：' + e.message); }
+  }
+  document.getElementById('customBtn').addEventListener('click', () => saveDp(document.getElementById('customInput').value));
+  document.getElementById('customInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveDp(e.target.value); });
+  document.getElementById('deskToggle').addEventListener('change', e => saveDesk(e.target.checked));
+  document.getElementById('rebootBtn').addEventListener('click', async () => {
+    if (!hasRoot) { showToast('预览模式：无法重启'); return; }
+    if (!confirm('立即完整重启以应用新的 DPI？')) return;
+    try { await exec('reboot'); showToast('正在重启…'); }
+    catch (e) { showToast('重启失败：' + e.message); }
+  });
+
+  (async () => {
+    try { await exec('true'); hasRoot = true; }
+    catch (e) {
+      hasRoot = false;
+      document.getElementById('demoBanner').classList.remove('hidden');
+      document.getElementById('rebootBtn').disabled = true;
+      document.getElementById('deskToggle').disabled = true;
+    }
+    await refresh();
+  })();
+})();
+</script>
+</body>
+</html>

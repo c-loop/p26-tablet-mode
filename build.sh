@@ -9,7 +9,7 @@ OUT="dist/p26-tablet-mode-v${VERSION}.zip"
 mkdir -p dist
 rm -f "$OUT"
 
-FILES=("module.prop" "post-fs-data.sh" "boot-completed.sh" "bin/resetprop-rs" "bin/LICENSE-resetprop-rs.txt")
+FILES=("module.prop" "post-fs-data.sh" "boot-completed.sh" "bin/resetprop-rs" "bin/LICENSE-resetprop-rs.txt" "webroot/index.html")
 
 if command -v zip >/dev/null 2>&1; then
   (cd module && zip -q -X -9 "$OLDPWD/$OUT" "${FILES[@]}")
@@ -23,7 +23,8 @@ else
 import os, sys, zipfile
 out = sys.argv[1]
 files = ["module.prop", "post-fs-data.sh", "boot-completed.sh",
-                 "bin/resetprop-rs", "bin/LICENSE-resetprop-rs.txt"]
+                 "bin/resetprop-rs", "bin/LICENSE-resetprop-rs.txt",
+                 "webroot/index.html"]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for f in files:
         p = os.path.join("module", f)
